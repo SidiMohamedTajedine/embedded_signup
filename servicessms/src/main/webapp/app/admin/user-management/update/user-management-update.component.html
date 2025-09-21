@@ -1,0 +1,202 @@
+<div class="flex justify-center">
+  <div class="w-full max-w-3xl bg-white rounded-xl shadow p-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="myUserLabel" class="text-2xl font-semibold text-gray-800 mb-6" jhiTranslate="userManagement.home.createOrEditLabel">
+        Créer ou éditer un utilisateur
+      </h2>
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <div class="mb-4" *ngIf="editForm.value.id">
+        <label for="field_id" class="block text-sm font-medium text-gray-700" jhiTranslate="global.field.id">ID</label>
+        <input
+          type="text"
+          id="field_id"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          name="id"
+          formControlName="id"
+          readonly
+        />
+      </div>
+      <div class="mb-4">
+        <label for="field_id" class="block text-sm font-medium text-gray-700">Expediteur</label>
+        <input
+          type="text"
+          id="expediteur"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          name="expediteur"
+          formControlName="expediteur"
+        />
+      </div>
+      <div class="mb-4">
+        <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
+        <input type="text" id="phone" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" formControlName="phone" />
+      </div>
+
+      <!-- Login -->
+      <div class="mb-4">
+        <label for="field_login" class="block text-sm font-medium text-gray-700" jhiTranslate="userManagement.login">Login</label>
+        <input
+          type="text"
+          id="field_login"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          name="login"
+          formControlName="login"
+        />
+
+        @if (editForm.get('login')!.invalid && (editForm.get('login')!.dirty || editForm.get('login')!.touched)) {
+          <div class="mt-1 text-sm text-red-600">
+            @if (editForm.get('login')?.errors?.required) {
+              <div jhiTranslate="entity.validation.required">Ce champ est obligatoire.</div>
+            }
+            @if (editForm.get('login')?.errors?.maxlength) {
+              <div jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }">
+                Ce champ doit faire moins de 50 caractères.
+              </div>
+            }
+            @if (editForm.get('login')?.errors?.pattern) {
+              <div jhiTranslate="entity.validation.patternLogin">
+                Ce champ ne peut contenir que des lettres, des chiffres ou des adresses e-mail.
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Prénom -->
+      <div class="mb-4">
+        <label for="field_firstName" class="block text-sm font-medium text-gray-700" jhiTranslate="userManagement.firstName">Prénom</label>
+        <input
+          type="text"
+          id="field_firstName"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          name="firstName"
+          formControlName="firstName"
+        />
+
+        @if (editForm.get('firstName')!.invalid && (editForm.get('firstName')!.dirty || editForm.get('firstName')!.touched)) {
+          @if (editForm.get('firstName')?.errors?.maxlength) {
+            <div class="mt-1 text-sm text-red-600" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }">
+              Ce champ doit faire moins de 50 caractères.
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Nom -->
+      <div class="mb-4">
+        <label for="field_lastName" class="block text-sm font-medium text-gray-700" jhiTranslate="userManagement.lastName">Nom</label>
+        <input
+          type="text"
+          id="field_lastName"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          name="lastName"
+          formControlName="lastName"
+        />
+
+        @if (editForm.get('lastName')!.invalid && (editForm.get('lastName')!.dirty || editForm.get('lastName')!.touched)) {
+          @if (editForm.get('lastName')?.errors?.maxlength) {
+            <div class="mt-1 text-sm text-red-600" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }">
+              Ce champ doit faire moins de 50 caractères.
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Email -->
+      <div class="mb-4">
+        <label for="field_email" class="block text-sm font-medium text-gray-700" jhiTranslate="userManagement.email">Email</label>
+        <input
+          type="email"
+          id="field_email"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          name="email"
+          formControlName="email"
+        />
+
+        @if (editForm.get('email')!.invalid && (editForm.get('email')!.dirty || editForm.get('email')!.touched)) {
+          <div class="mt-1 text-sm text-red-600">
+            @if (editForm.get('email')?.errors?.required) {
+              <div jhiTranslate="entity.validation.required">Ce champ est obligatoire.</div>
+            }
+            @if (editForm.get('email')?.errors?.maxlength) {
+              <div jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '100' }">
+                Ce champ doit faire moins de 100 caractères.
+              </div>
+            }
+            @if (editForm.get('email')?.errors?.minlength) {
+              <div jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '5' }">
+                Ce champ doit faire au minimum 5 caractères.
+              </div>
+            }
+            @if (editForm.get('email')?.errors?.email) {
+              <div jhiTranslate="global.messages.validate.email.invalid">Votre email n'est pas valide.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Activé -->
+      <div class="mb-4 flex items-center">
+        <input
+          class="h-4 w-4 text-blue-600 border-gray-300 rounded"
+          [attr.disabled]="editForm.value.id === undefined ? 'disabled' : null"
+          type="checkbox"
+          id="activated"
+          name="activated"
+          formControlName="activated"
+        />
+        <label for="activated" class="ml-2 block text-sm text-gray-700" jhiTranslate="userManagement.activated">Activé</label>
+      </div>
+
+      <!-- Langue -->
+      @if (languages && languages.length > 0) {
+        <div class="mb-4">
+          <label for="langKey" class="block text-sm font-medium text-gray-700" jhiTranslate="userManagement.langKey">Langue</label>
+          <select class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" id="langKey" name="langKey" formControlName="langKey">
+            @for (language of languages; track $index) {
+              <option [value]="language">{{ language | findLanguageFromKey }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <!-- Droits -->
+      <div class="mb-6">
+        <label for="field_authority" class="block text-sm font-medium text-gray-700" jhiTranslate="userManagement.profiles">Droits</label>
+        <select
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          id="field_authority"
+          multiple
+          name="authority"
+          formControlName="authorities"
+        >
+          @for (authority of authorities(); track $index) {
+            <option [value]="authority">{{ authority }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Boutons -->
+      <div class="flex space-x-3">
+        <button
+          type="button"
+          class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-md shadow-sm hover:bg-gray-700 transition"
+          (click)="previousState()"
+        >
+          <fa-icon icon="ban" class="mr-2"></fa-icon>
+          <span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          [disabled]="editForm.invalid || isSaving()"
+          class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md shadow-sm hover:bg-blue-700 transition"
+        >
+          <fa-icon icon="save" class="mr-2"></fa-icon>
+          <span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

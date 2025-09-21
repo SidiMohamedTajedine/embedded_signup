@@ -1,0 +1,76 @@
+<div class="flex justify-center py-10 bg-gray-50 min-h-screen">
+  <div class="w-full max-w-2xl bg-white p-8 rounded-xl shadow-md">
+    @if (abonnement()) {
+      <div>
+        <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Détail de l'Abonnement</h2>
+
+        <hr class="my-4" />
+
+        <jhi-alert-error></jhi-alert-error>
+        <jhi-alert></jhi-alert>
+
+        <dl class="space-y-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">ID</dt>
+            <dd class="text-gray-900">{{ abonnement()!.id }}</dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Abo Statut</dt>
+            <dd class="text-gray-900">{{ abonnement()!.aboStatut }}</dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Abo Compteur</dt>
+            <dd class="text-gray-900">{{ abonnement()!.aboCompteur }}</dd>
+          </div>
+
+          <div *ngIf="abonnement()!.application">
+            <dt class="text-sm font-medium text-gray-500">Application</dt>
+            <dd>
+              <a [routerLink]="['/application', abonnement()!.application?.id, 'view']" class="text-blue-600 hover:underline">
+                {{ abonnement()!.application?.id }}
+              </a>
+            </dd>
+          </div>
+
+          <div *ngIf="abonnement()!.aboUser">
+            <dt class="text-sm font-medium text-gray-500">Abo User</dt>
+            <dd>
+              <a [routerLink]="['/extended-user', abonnement()!.aboUser?.id, 'view']" class="text-blue-600 hover:underline">
+                {{ abonnement()!.aboUser?.id }}
+              </a>
+            </dd>
+          </div>
+
+          <div *ngIf="abonnement()!.aboPlan">
+            <dt class="text-sm font-medium text-gray-500">Abo Plan</dt>
+            <dd>
+              <a [routerLink]="['/planabonnement', abonnement()!.aboPlan?.id, 'view']" class="text-blue-600 hover:underline">
+                {{ abonnement()!.aboPlan?.id }}
+              </a>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="flex justify-between mt-8 space-x-4">
+          <button
+            type="button"
+            (click)="previousState()"
+            class="w-1/2 py-2 px-4 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition"
+          >
+            Retour
+          </button>
+
+          <button
+            type="button"
+            [routerLink]="['/abonnement', abonnement()!.id, 'edit']"
+            class="w-1/2 py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+          >
+            Éditer
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

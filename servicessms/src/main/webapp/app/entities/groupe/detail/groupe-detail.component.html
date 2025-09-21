@@ -1,0 +1,268 @@
+<div class="min-h-screen bg-gray-50 py-10 px-4 sm:px-6">
+  <!-- Container principal centré avec un fond plus doux -->
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- En-tête avec titre plus visible -->
+    <header class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-gray-800">Gestion des Groupes</h1>
+      <p class="text-gray-500 mt-2">Gérez vos contacts et groupes de destinataires</p>
+    </header>
+
+    <!-- Carte principale avec ombre plus subtile -->
+    <section class="bg-white border border-gray-200 shadow-md rounded-lg overflow-hidden">
+      <!-- En-tête de la section détail -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <!-- Partie gauche : Icône et titre -->
+        <div class="flex items-center">
+          <div class="p-2 bg-blue-100 rounded-lg mr-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-800">Détail du Groupe</h2>
+        </div>
+
+        <!-- Partie droite : Boutons -->
+        <div class="flex items-center gap-2">
+          <button
+            (click)="showDialog()"
+            class="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors text-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+
+          <button
+            [routerLink]="['/groupe', groupe()!.id, 'edit']"
+            class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              />
+            </svg>
+          </button>
+
+          <button
+            (click)="previousState()"
+            class="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Retour
+          </button>
+        </div>
+      </div>
+
+      <!-- Informations du groupe simplifiées -->
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-gray-50 p-4 rounded-lg">
+            <div class="text-sm text-gray-500 mb-1">Identifiant</div>
+            <div class="text-gray-800 font-medium">{{ groupe()!.id }}</div>
+          </div>
+          <div class="bg-gray-50 p-4 rounded-lg">
+            <div class="text-sm text-gray-500 mb-1">Titre du groupe</div>
+            <div class="text-gray-800 font-medium">{{ groupe()!.grotitre }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section des contacts avec design amélioré -->
+    <section class="bg-white border border-gray-200 shadow-md rounded-lg overflow-hidden">
+      <!-- En-tête de liste de contacts -->
+      <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100">
+        <div class="flex items-center">
+          <div class="p-2 bg-blue-100 rounded-lg mr-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+              />
+            </svg>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-800">Contacts</h2>
+        </div>
+
+        <!-- Ajout d'un bouton d'importation direct -->
+        <button
+          (click)="goToListContact(true)"
+          class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12"
+            />
+          </svg>
+          Importer
+        </button>
+      </div>
+
+      <div class="p-6">
+        <!-- Barre de recherche plus légère -->
+        <div class="relative mb-6">
+          <input
+            type="text"
+            [(ngModel)]="searchContact"
+            (input)="onContactSearch()"
+            placeholder="Rechercher un contact..."
+            class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition placeholder-gray-400"
+          />
+          <div class="absolute left-3 top-1/2 transform -translate-y-1/2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Table des contacts avec design plus aéré -->
+        <div *ngIf="contacts?.length && !showFileUpload1" class="overflow-x-auto rounded-lg border border-gray-100">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prénom</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Téléphone</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+              <tr *ngFor="let contact of contacts" class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ contact.id }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-700">{{ contact.connom }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ contact.conprenom }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center text-sm text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                      />
+                    </svg>
+                    {{ contact.contelephone }}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Message d'absence de contacts amélioré -->
+        <div *ngIf="!contacts?.length && !showFileUpload1" class="py-12 text-center border border-gray-100 rounded-lg">
+          <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+              />
+            </svg>
+          </div>
+          <h4 class="text-lg font-medium text-gray-800 mb-1">Aucun contact trouvé</h4>
+          <p class="text-gray-500 max-w-md mx-auto mb-4">Ce groupe ne contient pas encore de contacts.</p>
+          <button
+            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Ajouter un contact
+          </button>
+        </div>
+
+        <!-- Pagination simplifiée -->
+        <div *ngIf="totalItems > contactPageSize" class="flex justify-between items-center mt-4 pt-2">
+          <button
+            (click)="changeContactPage(contactPage - 1)"
+            [disabled]="contactPage <= 1"
+            class="px-3 py-2 bg-white border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+          >
+            Précédent
+          </button>
+
+          <span class="text-sm text-gray-600">
+            Page {{ contactPage }} - {{ totalContactPages }} sur
+            <span class="font-medium">{{ totalItems }}</span>
+            résultats
+          </span>
+
+          <button
+            (click)="changeContactPage(contactPage + 1)"
+            [disabled]="contactPage >= totalContactPages"
+            class="px-3 py-2 bg-white border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+          >
+            Suivant
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section des actions simplifiée -->
+
+    <!-- Modal améliorée -->
+    <div *ngIf="visible" class="fixed inset-0 z-50 flex items-center justify-center">
+      <!-- Fond d'overlay -->
+      <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" (click)="visible = false"></div>
+
+      <!-- Contenu de la modale -->
+      <div class="relative bg-white rounded-lg shadow-lg w-full max-w-md p-6 z-10">
+        <!-- Bouton de fermeture -->
+        <button (click)="visible = false" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <!-- Contenu de la modale -->
+        <div class="text-center pt-2">
+          <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-100 rounded-full mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+              />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">Ajouter un destinataire</h3>
+          <p class="text-gray-600 mb-4">Vous pouvez ajouter un nouveau contact à votre groupe de destinataires.</p>
+
+          <!-- Boutons d'action -->
+          <div class="space-y-3">
+            <a
+              [routerLink]="'/contact/new'"
+              class="block w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-medium transition-colors text-sm"
+            >
+              Créer un nouveau contact
+            </a>
+            <button
+              (click)="visible = false"
+              class="block w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors text-sm"
+            >
+              Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

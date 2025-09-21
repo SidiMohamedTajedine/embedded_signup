@@ -1,0 +1,80 @@
+<div class="flex justify-center py-8">
+  <div class="w-full max-w-3xl bg-white shadow-md rounded-xl p-8">
+    @if (planabonnement()) {
+      <div>
+        <!-- Titre principal -->
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center space-x-2" data-cy="planabonnementDetailsHeading">
+          <svg class="w-6 h-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18" />
+          </svg>
+          <span jhiTranslate="migrationApp.planabonnement.detail.title">Plan Abonnement</span>
+        </h2>
+
+        <hr class="mb-6" />
+
+        <jhi-alert-error></jhi-alert-error>
+        <jhi-alert></jhi-alert>
+
+        <!-- Détails -->
+        <div class="space-y-4 text-gray-700">
+          <div class="flex justify-between">
+            <span class="font-medium">ID</span>
+            <span>{{ planabonnement()!.id }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium" jhiTranslate="migrationApp.planabonnement.abpPrix">Abp Prix</span>
+            <span>{{ planabonnement()!.abpPrix }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium" jhiTranslate="migrationApp.planabonnement.abpNbrAcces">Abp Nbr Acces</span>
+            <span>{{ planabonnement()!.abpNbrAcces }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium" jhiTranslate="migrationApp.planabonnement.abpSevice">Abp Service</span>
+            <span>
+              @if (planabonnement()!.abpSevice) {
+                <a [routerLink]="['/service', planabonnement()!.abpSevice?.id, 'view']" class="text-blue-500 hover:underline">
+                  {{ planabonnement()!.abpSevice?.id }}
+                </a>
+              }
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-medium" jhiTranslate="migrationApp.planabonnement.abptype">Abptype</span>
+            <span>
+              @if (planabonnement()!.abptype) {
+                <a [routerLink]="['/referentiel', planabonnement()!.abptype?.id, 'view']" class="text-blue-500 hover:underline">
+                  {{ planabonnement()!.abptype?.id }}
+                </a>
+              }
+            </span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end space-x-3 mt-8">
+          <button
+            (click)="previousState()"
+            class="flex items-center bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-lg px-4 py-2 transition"
+          >
+            <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span jhiTranslate="entity.action.back">Retour</span>
+          </button>
+
+          <button
+            type="button"
+            [routerLink]="['/planabonnement', planabonnement()!.id, 'edit']"
+            class="flex items-center bg-blue-600 text-white hover:bg-blue-700 rounded-lg px-4 py-2 transition"
+          >
+            <svg class="w-4 h-4 mr-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5h6m2 0a2 2 0 012 2v2m-2-2l-8 8-4 1 1-4 8-8z" />
+            </svg>
+            <span jhiTranslate="entity.action.edit">Éditer</span>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

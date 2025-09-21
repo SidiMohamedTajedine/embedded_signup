@@ -1,0 +1,19 @@
+<div class="flex flex-col items-center p-4">
+  <button
+    *ngIf="!callInProgress"
+    (click)="startCall()"
+    class="bg-green-500 text-white px-4 py-2 rounded-lg shadow hover:bg-green-600"
+  >
+    📞 Lancer l'appel
+  </button>
+
+  <div *ngIf="callInProgress" class="flex flex-col items-center space-y-4">
+    <p class="text-lg font-semibold text-gray-700">Appel en cours...</p>
+    <button
+      (click)="endCall()"
+      class="bg-red-500 text-white px-4 py-2 rounded-lg shadow hover:bg-red-600"
+    >
+      🔴 Raccrocher
+    </button>
+  </div>
+</div>

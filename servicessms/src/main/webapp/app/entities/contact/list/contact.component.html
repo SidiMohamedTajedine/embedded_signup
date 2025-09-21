@@ -1,0 +1,827 @@
+<div class="min-h-screen p-6">
+  <div class="max-w-7xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+    <!-- En-tête -->
+    <div class="p-6 bg-white/50 backdrop-blur-sm rounded-xl shadow-sm transition-all duration-300">
+      <div class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:items-center md:justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="p-2 bg-blue-500/10 rounded-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+          </div>
+          <h1 class="text-2xl font-semibold text-slate-800">Contacts</h1>
+        </div>
+        <div class="relative w-full md:w-72">
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearch()"
+            placeholder="Rechercher un contact..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 bg-gray-100/70 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white transition-all"
+          />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button
+            (click)="load()"
+            [disabled]="isLoading"
+            class="p-2.5 rounded-lg bg-white hover:bg-gray-50 border hover:shadow-sm transition-all"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 text-gray-600"
+              [class.animate-spin]="isLoading"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+          </button>
+          <button
+            (click)="toggleFileUpload()"
+            class="flex items-center px-4 py-2.5 space-x-2 bg-white hover:bg-gray-50 rounded-lg border transition-all"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
+              />
+            </svg>
+            <span class="text-sm font-medium text-gray-700">Importer</span>
+          </button>
+          <button
+            (click)="openModal()"
+            class="flex items-center px-4 py-2.5 space-x-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg border border-indigo-100 transition-all"
+          >
+            <span class="text-sm font-medium">Champ Personnalisé</span>
+          </button>
+          <button
+            [routerLink]="['/contact/new']"
+            class="flex items-center px-4 py-2.5 space-x-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-lg shadow-sm text-white transition-all transform hover:scale-[1.02]"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            <span class="text-sm font-semibold">Nouveau</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="flex overflow-x-auto px-6 pt-4">
+      <button
+        (click)="selectTab('contacts')"
+        class="px-4 py-2 mr-2 font-medium text-sm rounded-t-lg border-b-2 transition-all"
+        [ngClass]="
+          selectedTab === 'contacts'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+        "
+      >
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+            />
+          </svg>
+          Tous les Contacts
+        </div>
+      </button>
+      <!-- Onglet Historique des imports -->
+      <button
+        (click)="selectTab('import-history')"
+        class="px-4 py-2 mr-2 font-medium text-sm rounded-t-lg border-b-2 transition-all"
+        [ngClass]="
+          selectedTab === 'import-history'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+        "
+      >
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Historique des imports
+        </div>
+      </button>
+    </div>
+    <div *ngIf="showFileUpload" class="p-8 bg-gray-50 border-t border-b border-gray-100">
+      <div class="bg-white rounded-2xl p-8 shadow-lg">
+        <!-- En-tête -->
+        <div class="mb-6">
+          <h3 class="font-bold text-xl text-gray-800 mb-2 flex items-center justify-between">
+            <span class="flex items-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6 mr-3 text-indigo-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
+                />
+              </svg>
+              Importer des Contacts
+            </span>
+            <button
+              (click)="showFileUpload = false"
+              class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </h3>
+
+          <p class="text-gray-600 text-sm">
+            Importez un fichier CSV contenant les colonnes : nom, prenom, number. Tous les contacts seront automatiquement nettoyés et
+            dédoublonnés.
+          </p>
+        </div>
+
+        <!-- Sélection de groupe -->
+        <div class="relative mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Groupe</label>
+          <div class="relative">
+            <input
+              #searchInput
+              type="text"
+              [(ngModel)]="searchTerm2"
+              (focus)="openDropdown()"
+              (input)="onSearch2()"
+              placeholder="Rechercher un groupe..."
+              class="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm transition-all text-gray-700"
+            />
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+
+          <div
+            #dropdownContainer
+            *ngIf="dropdownOpen"
+            class="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl max-h-60 overflow-y-auto scrollbar-custom"
+          >
+            <div
+              *ngFor="let group of groups"
+              (click)="selectGroup(group)"
+              class="px-4 py-3 cursor-pointer hover:bg-indigo-50 transition-colors"
+            >
+              {{ group.grotitre }}
+            </div>
+            <div *ngIf="loadingMore" class="px-4 py-3 text-center text-sm text-gray-500">Chargement…</div>
+            <button
+              *ngIf="hasMore && !loadingMore"
+              (click)="loadMore()"
+              class="w-full text-sm text-indigo-600 hover:bg-indigo-50 py-3 transition-colors font-medium"
+            >
+              Charger plus…
+            </button>
+          </div>
+        </div>
+
+        <!-- Zone de dépôt de fichier -->
+        <div class="mb-6">
+          <ng-container *ngIf="!uploadedFiles || uploadedFiles.length === 0">
+            <label
+              class="flex items-center justify-center w-full h-40 px-4 transition-all duration-300 border-2 border-gray-200 border-dashed rounded-xl appearance-none cursor-pointer hover:border-indigo-500 hover:bg-indigo-50 focus:outline-none"
+            >
+              <div class="flex flex-col items-center justify-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-10 h-10 text-gray-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                  />
+                </svg>
+                <span class="mt-3 text-sm text-gray-600">Déposer votre fichier CSV ici ou cliquer pour parcourir</span>
+                <span class="mt-1 text-xs text-gray-500">Format requis: .csv</span>
+                <input type="file" class="hidden" accept=".csv" (change)="onFileSelect($event)" />
+              </div>
+            </label>
+          </ng-container>
+
+          <!-- Fichier sélectionné -->
+          <ng-container *ngIf="uploadedFiles && uploadedFiles.length > 0">
+            <div class="mt-2 p-4 bg-indigo-50 rounded-xl flex items-center justify-between border border-indigo-100">
+              <div class="flex items-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6 text-indigo-600 mr-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                <div>
+                  <span class="text-sm text-gray-800 font-medium">{{ uploadedFiles[0].name }}</span>
+                  <span class="text-xs text-gray-500 block">Fichier CSV prêt à être importé</span>
+                </div>
+              </div>
+              <button (click)="removeFile()" class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </ng-container>
+        </div>
+        <div *ngIf="!importResult" class="flex flex-col sm:flex-row gap-4 mt-6">
+          <button
+            (click)="importContacts(false)"
+            class="w-full flex items-center justify-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all shadow-md font-medium"
+            [disabled]="!selectedGroupId || !uploadedFiles || uploadedFiles.length === 0 || isLoading"
+            [ngClass]="{ 'opacity-50 cursor-not-allowed': !selectedGroupId || !uploadedFiles || uploadedFiles.length === 0 || isLoading }"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              *ngIf="isLoading"
+              class="animate-spin h-5 w-5 mr-2"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              *ngIf="!isLoading"
+              class="h-5 w-5 mr-2"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4" />
+            </svg>
+            <span>{{ isLoading ? 'Nettoyage en cours...' : 'Nettoyer sans insérer' }}</span>
+          </button>
+          <!-- Bouton d'import -->
+          <button
+            (click)="importContacts(true)"
+            *ngIf="!importResult"
+            class="w-full flex items-center justify-center px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-all shadow-md font-medium"
+            [disabled]="!selectedGroupId || !uploadedFiles || uploadedFiles.length === 0 || isLoading"
+            [ngClass]="{ 'opacity-50 cursor-not-allowed': !selectedGroupId || !uploadedFiles || uploadedFiles.length === 0 || isLoading }"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              *ngIf="isLoading"
+              class="animate-spin h-5 w-5 mr-2"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              *ngIf="!isLoading"
+              class="h-5 w-5 mr-2"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{{ isLoading ? 'Importation en cours...' : 'Importer et nettoyer les contacts' }}</span>
+          </button>
+        </div>
+
+        <!-- Résultat de l'import -->
+        <div *ngIf="importResult" class="mt-8">
+          <div class="p-6 bg-gray-50 rounded-xl border border-gray-200 shadow-sm">
+            <h4 class="font-bold text-lg text-gray-800 mb-4 flex items-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6 mr-2 text-green-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Résultat de l'importation
+            </h4>
+
+            <!-- Progress Bar and Stats -->
+            <div *ngIf="progressStatus" class="mb-6">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-gray-700">Progression de l'insertion</span>
+                <span class="text-sm text-gray-600"
+                  >{{ progressStatus.percentage.toFixed(1) }}% ({{ progressStatus.inserted }} / {{ progressStatus.total }})</span
+                >
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-green-600 h-2.5 rounded-full" [style.width]="progressStatus.percentage + '%'"></div>
+              </div>
+              <div class="mt-2 text-sm text-gray-600">Débit: {{ progressStatus.insertionRate.toFixed(2) }} contacts/seconde</div>
+              <div class="mt-2 text-sm text-gray-600">Temps restant estimé: {{ formatTime(progressStatus.estimatedTimeRemaining) }}</div>
+              <div *ngIf="progressStatus.completed" class="mt-2 text-sm text-green-600 font-semibold">Insertion terminée</div>
+              <div class="mt-2">
+                <button
+                  *ngIf="progressStatus.completed"
+                  (click)="goToDetail()"
+                  class="text-xs text-green-700 font-medium hover:underline flex items-center"
+                >
+                  Voir le détail
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-5 mb-6">
+              <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                <div class="text-xs text-blue-600 uppercase font-bold mb-1">Total lignes</div>
+                <div class="text-3xl font-bold text-blue-800">{{ importResult.totalFileLines }}</div>
+              </div>
+              <div class="p-4 bg-green-50 rounded-xl border border-green-100">
+                <div class="text-xs text-green-600 uppercase font-bold mb-1">Contacts insérés</div>
+                <div class="text-3xl font-bold text-green-800">{{ importResult.totalInserted }}</div>
+                <div class="mt-2" *ngIf="progressStatus && progressStatus.completed">
+                  <button (click)="goToDetail()" class="text-xs text-green-700 font-medium hover:underline flex items-center">
+                    Voir le détail
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-100">
+                <div class="text-xs text-yellow-600 uppercase font-bold mb-1">Doublons détectés</div>
+                <div class="text-3xl font-bold text-yellow-800">{{ importResult.totalDuplicates }}</div>
+              </div>
+              <div class="p-4 bg-red-50 rounded-xl border border-red-100">
+                <div class="text-xs text-red-600 uppercase font-bold mb-1">Erreurs</div>
+                <div class="text-3xl font-bold text-red-800">{{ importResult.totalErrors }}</div>
+              </div>
+            </div>
+
+            <!-- Boutons de téléchargement -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-4">
+              <button
+                *ngIf="importResult.errorFileLocation && importResult.totalErrors > 0"
+                (click)="downloadFile(importResult.errorFileLocation, 'error')"
+                class="px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors shadow-md flex items-center justify-center"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                Télécharger le fichier d'erreurs
+              </button>
+              <button
+                *ngIf="importResult.duplicateFileLocation && importResult.totalDuplicates > 0"
+                (click)="downloadFile(importResult.duplicateFileLocation, 'duplicate')"
+                class="px-4 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors shadow-md flex items-center justify-center"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                Télécharger le fichier de doublons
+              </button>
+            </div>
+
+            <!-- Détails des erreurs -->
+            <div *ngIf="importResult.totalErrors > 0" class="p-4 bg-red-50 rounded-xl border border-red-100">
+              <h5 class="text-sm font-semibold text-red-700 mb-2 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
+                </svg>
+                Détails des erreurs:
+              </h5>
+              <ul class="text-sm space-y-1 ml-2">
+                <li *ngFor="let error of importResult.errorContacts | slice: 0 : 5" class="text-red-700 flex items-center">
+                  <span class="mr-2">•</span> {{ error.connom || 'Ligne invalide' }}
+                </li>
+              </ul>
+              <p *ngIf="importResult.totalErrors > 5" class="text-xs text-red-600 mt-2 ml-2">
+                +{{ importResult.totalErrors - 5 }} autres erreurs
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="p-6">
+      <!-- Onglet contacts -->
+      <div *ngIf="selectedTab === 'contacts'">
+        <!-- Message vide -->
+        <div *ngIf="contacts && contacts.length === 0" class="flex flex-col items-center justify-center py-12">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-16 w-16 text-gray-300 mb-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+            />
+          </svg>
+          <h3 class="text-lg font-medium text-gray-800">Aucun contact trouvé</h3>
+          <p class="text-gray-500 mt-1">Commencez par ajouter des contacts ou importer un fichier CSV</p>
+          <button
+            [routerLink]="['/contact/new']"
+            class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all flex items-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Ajouter un contact
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div *ngIf="contacts && contacts.length > 0" class="overflow-hidden border border-gray-100 rounded-lg">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead>
+              <tr class="bg-gray-50">
+                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prénom</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Téléphone</th>
+                <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+              <tr *ngFor="let contact of contacts" class="hover:bg-gray-50 transition-colors">
+                <td class="px-4 py-3 text-sm font-medium text-blue-600">{{ contact.id }}</td>
+                <td class="px-4 py-3 text-sm text-gray-900">{{ contact.connom }}</td>
+                <td class="px-4 py-3 text-sm text-gray-900">{{ contact.conprenom }}</td>
+                <td class="px-4 py-3 text-sm text-gray-900">{{ contact.contelephone }}</td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                  <div class="flex items-center justify-end space-x-1.5">
+                    <button
+                      (click)="view(contact)"
+                      class="p-1.5 rounded-full text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                      title="Voir"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      (click)="edit(contact)"
+                      class="p-1.5 rounded-full text-gray-500 hover:text-green-600 hover:bg-green-50 transition-all"
+                      title="Modifier"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      (click)="delete(contact)"
+                      class="p-1.5 rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all"
+                      title="Supprimer"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Pagination avec style moderne -->
+          <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6" *ngIf="contacts && totalItems > itemsPerPage">
+            <div class="flex flex-col md:flex-row justify-between items-center space-y-2 md:space-y-0">
+              <!-- Compteur de résultats personnalisé sans jhi-item-count -->
+              <div class="text-sm text-gray-700">
+                Affichage
+                <span class="font-medium">{{ (page - 1) * itemsPerPage + 1 }}</span>
+                -
+                <span class="font-medium">{{ Math.min(page * itemsPerPage, totalItems) }}</span>
+                sur
+                <span class="font-medium">{{ totalItems }}</span>
+                résultats
+              </div>
+              <div>
+                <label for="itemsPerPageSelect">Afficher</label>
+                <select
+                  id="itemsPerPageSelect"
+                  [(ngModel)]="itemsPerPage"
+                  (change)="changeItemsPerPage()"
+                  class="bg-indigo-50 border-none rounded-full px-3 py-1 font-medium text-indigo-700 focus:ring-2 focus:ring-indigo-300 focus:outline-none appearance-none cursor-pointer"
+                >
+                  <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+                </select>
+                <span>par page</span>
+              </div>
+
+              <!-- Pagination Custom Tailwind -->
+              <div class="flex items-center space-x-1">
+                <!-- Bouton Précédent -->
+                <button
+                  (click)="prevPage()"
+                  [disabled]="page === 1"
+                  class="px-3 py-1 rounded-md border text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  ⬅️ Précédent
+                </button>
+
+                <!-- Pages dynamiques -->
+                <ng-container *ngFor="let pageNumber of getDisplayedPages()">
+                  <button
+                    *ngIf="isNumber(pageNumber)"
+                    (click)="goToPage(pageNumber)"
+                    [ngClass]="{
+                      'bg-blue-600 text-white': page === pageNumber,
+                      'bg-white text-gray-700 hover:bg-gray-100': page !== pageNumber
+                    }"
+                    class="px-3 py-1 rounded-md border text-sm"
+                  >
+                    {{ pageNumber }}
+                  </button>
+                  <span *ngIf="!isNumber(pageNumber)" class="px-3 py-1 text-gray-500">
+                    {{ pageNumber }}
+                  </span>
+                </ng-container>
+
+                <!-- Bouton Suivant -->
+                <button
+                  (click)="nextPage()"
+                  [disabled]="page === totalPages"
+                  class="px-3 py-1 rounded-md border text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Suivant ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Contenu de l'onglet Historique des imports -->
+      <div *ngIf="selectedTab === 'import-history'" class="bg-white rounded-lg shadow-md">
+        <jhi-import-result></jhi-import-result>
+      </div>
+      <app-toast #toast></app-toast>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div *ngIf="showModal" class="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-md z-50">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100 max-h-[90vh] flex flex-col">
+    <!-- Header -->
+    <div class="flex justify-between items-center p-6 border-b">
+      <h2 class="text-2xl font-bold text-gray-800">Gestion des Champs Personnalisés</h2>
+      <button (click)="closeModal()" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="overflow-y-auto px-8 py-6 space-y-6 flex-1">
+      <!-- Form for adding a field -->
+      <form [formGroup]="fieldForm" (ngSubmit)="addField()" class="mb-6 space-y-3">
+        <div class="space-y-1">
+          <label for="apiName" class="text-sm font-medium text-gray-700">Nom API</label>
+          <input
+            type="text"
+            id="apiName"
+            formControlName="apiName"
+            placeholder="ex: altPhone"
+            class="w-full px-4 py-3 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            [ngClass]="{ 'border-red-500': hasError('apiName', 'required') || hasError('apiName', 'pattern') }"
+          />
+          <p *ngIf="hasError('apiName', 'required') || hasError('apiName', 'pattern')" class="text-sm text-red-600">
+            {{ getFieldErrorMessage('apiName') }}
+          </p>
+          <p class="text-xs text-gray-500">Utilisé pour les requêtes API (ex: altPhone)</p>
+        </div>
+
+        <div class="space-y-1">
+          <label for="label" class="text-sm font-medium text-gray-700">Label</label>
+          <input
+            type="text"
+            id="label"
+            formControlName="label"
+            placeholder="ex: Téléphone alternatif"
+            class="w-full px-4 py-3 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            [ngClass]="{ 'border-red-500': hasError('label', 'required') }"
+          />
+          <p *ngIf="hasError('label', 'required')" class="text-sm text-red-600">
+            {{ getFieldErrorMessage('label') }}
+          </p>
+          <p class="text-xs text-gray-500">Affiché à l'utilisateur</p>
+        </div>
+
+        <div class="space-y-1">
+          <label for="maxLength" class="text-sm font-medium text-gray-700">Taille maximale</label>
+          <input
+            type="number"
+            id="maxLength"
+            formControlName="maxLength"
+            placeholder="100"
+            min="1"
+            max="500"
+            class="w-full px-4 py-3 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            [ngClass]="{ 'border-red-500': hasError('maxLength', 'required') || hasError('maxLength', 'min') }"
+          />
+          <p *ngIf="hasError('maxLength', 'required') || hasError('maxLength', 'min')" class="text-sm text-red-600">
+            {{ getFieldErrorMessage('maxLength') }}
+          </p>
+          <p class="text-xs text-gray-500">Nombre maximal de caractères autorisés</p>
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="fieldForm.invalid"
+          class="w-full flex items-center justify-center px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-indigo-300 disabled:cursor-not-allowed"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          Ajouter ce champ
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="relative mb-6">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-gray-200"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-2 bg-white text-gray-500">Champs existants ({{ countCustomFields() }})</span>
+        </div>
+      </div>
+
+      <!-- Loading indicator -->
+      <div *ngIf="isLoadingCustomFields" class="flex justify-center items-center py-8">
+        <svg class="animate-spin h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+      </div>
+
+      <!-- Existing fields list -->
+      <div *ngIf="!isLoadingCustomFields" class="max-h-64 overflow-y-auto mb-6 space-y-2">
+        <div
+          *ngFor="let key of customFieldKeys()"
+          class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-100 hover:border-indigo-200 transition-colors"
+        >
+          <div class="flex-1">
+            <div class="font-medium text-gray-800">{{ key }}</div>
+            <div class="text-sm text-gray-600">{{ customFields[key].label }}</div>
+            <div class="text-xs text-gray-500">Max {{ customFields[key].maxLength }} caractères</div>
+          </div>
+          <button
+            (click)="removeField(key)"
+            class="ml-2 p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full transition-colors focus:outline-none"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
+            </svg>
+          </button>
+        </div>
+        <!-- Empty state -->
+        <div *ngIf="!customFieldKeys().length" class="flex flex-col items-center justify-center py-8 text-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-12 w-12 text-gray-300 mb-2"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"
+            />
+          </svg>
+          <p class="text-gray-500 text-sm">Aucun champ personnalisé</p>
+          <p class="text-gray-400 text-xs">Ajoutez des champs pour enrichir vos contacts</p>
+        </div>
+      </div>
+    </div>
+    <!-- Actions -->
+    <div class="border-t px-8 py-4 grid grid-cols-2 gap-4">
+      <button (click)="closeModal()" class="px-4 py-3 bg-gray-200 rounded-lg hover:bg-gray-300 focus:outline-none transition-colors">
+        Annuler
+      </button>
+      <button
+        (click)="saveCustomFields()"
+        [disabled]="isSubmitting || countCustomFields() === 0"
+        class="px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-indigo-300 disabled:cursor-not-allowed focus:outline-none transition-colors flex items-center justify-center"
+      >
+        <svg
+          *ngIf="isSubmitting"
+          class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>

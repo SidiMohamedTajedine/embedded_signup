@@ -1,0 +1,332 @@
+<!-- États de chargement et d'erreur -->
+<div *ngIf="loading" class="flex justify-center items-center min-h-[400px]">
+  <div class="flex flex-col items-center space-y-4">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+    <span class="text-gray-600 font-medium">Chargement des données...</span>
+  </div>
+</div>
+
+<div
+  *ngIf="errorMessage && !loading"
+  class="max-w-2xl mx-auto text-center bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mb-8 shadow-sm"
+>
+  <div class="flex items-center justify-center mb-2">
+    <i class="pi pi-exclamation-triangle text-red-500 text-xl mr-2"></i>
+    <h3 class="text-lg font-semibold text-red-800">Erreur</h3>
+  </div>
+  <p class="text-red-700">{{ errorMessage }}</p>
+</div>
+
+<!-- Dashboard principal -->
+<div *ngIf="!loading && !errorMessage" class="min-h-screen">
+  <div class="container mx-auto px-4 py-8 max-w-7xl">
+    <!-- Header avec titre -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-gray-900 mb-2">
+        👋 Bienvenue, <span class="text-indigo-600">{{ auth_account()?.lastName }}</span>
+      </h1>
+      <p class="text-gray-600 text-lg">Voici un aperçu de votre consommation et statistiques</p>
+    </div>
+
+    <!-- Filtres période avec design amélioré -->
+    <div class="flex justify-center mb-12">
+      <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-2" role="group">
+        <button
+          *ngFor="let option of stateOptions"
+          [ngClass]="{
+            'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-lg transform scale-105': value === option.value,
+            'text-gray-700 hover:bg-indigo-50 hover:text-indigo-700': value !== option.value
+          }"
+          class="px-6 py-3 text-sm font-semibold rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200 ease-in-out mx-1"
+          (click)="value = option.value; getStatsByDateRange()"
+        >
+          <i [class]="option.icon" class="mr-2 text-sm"></i>
+          {{ option.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Sélecteur de dates personnalisées -->
+    <div *ngIf="value === '5'" class="flex justify-center mb-12">
+      <div class="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label> <i class="pi pi-calendar mr-2"></i>Sélectionner une période </mat-label>
+          <mat-date-range-input [rangePicker]="picker">
+            <input matStartDate placeholder="Date de début" [(ngModel)]="customStartDate" (dateChange)="onCustomDateChange()" />
+            <input matEndDate placeholder="Date de fin" [(ngModel)]="customEndDate" (dateChange)="onCustomDateChange()" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- KPI Cards avec animations et design moderne -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+      <!-- Messages succès -->
+      <div
+        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl p-8 border border-gray-100 transition-all duration-300 hover:-translate-y-1"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="bg-green-100 rounded-full p-3">
+            <!-- Success message icon -->
+            <svg class="w-7 h-7 text-green-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3 3 7-7" />
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+            </svg>
+          </div>
+          <div class="text-right">
+            <div class="text-xs uppercase tracking-wide text-gray-500 font-semibold">Messages succès</div>
+            <div class="text-3xl font-bold text-green-600 mt-1">
+              {{ stats?.total | number: '1.0-2' }}
+            </div>
+          </div>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2">
+          <div
+            class="bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-500"
+            [style.width.%]="(stats!.total / stats!.total) * 100"
+          ></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500 mt-1">
+          <span>Succès</span>
+        </div>
+      </div>
+
+      <!-- Total consommé -->
+      <div
+        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl p-8 border border-gray-100 transition-all duration-300 hover:-translate-y-1"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="bg-pink-100 rounded-full p-3">
+            <!-- Flame/Consumption icon -->
+            <svg class="w-7 h-7 text-pink-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C12 2 7 7 7 12a5 5 0 1010 0c0-5-5-10-5-10z" />
+            </svg>
+          </div>
+          <div class="text-right">
+            <div class="text-xs uppercase tracking-wide text-gray-500 font-semibold">Total consommé</div>
+            <div class="text-3xl font-bold text-pink-600 mt-1">
+              {{ stats?.totalConsomme | number: '1.0-2' }}
+              <span class="text-lg text-gray-500">MRU</span>
+            </div>
+          </div>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2">
+          <div
+            class="bg-gradient-to-r from-pink-500 to-pink-600 h-2 rounded-full transition-all duration-500"
+            [style.width.%]="(stats!.totalConsomme / (stats!.abonnementSolde + stats!.totalConsomme)) * 100"
+          ></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500 mt-1">
+          <span>Consommé</span>
+          <span>{{ (stats!.totalConsomme / (stats!.abonnementSolde + stats!.totalConsomme)) * 100 | number: '1.0-0' }}%</span>
+        </div>
+      </div>
+
+      <!-- Solde SMS restant -->
+      <div
+        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl p-8 border border-gray-100 transition-all duration-300 hover:-translate-y-1"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="bg-indigo-100 rounded-full p-3">
+            <!-- Icône "enveloppe/message" -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="w-7 h-7 text-indigo-600"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21.75 7.5v9a2.25 2.25 0 01-2.25 2.25h-15A2.25 2.25 0 012.25 16.5v-9m1.64-3.03A2.25 2.25 0 014.5 3h15a2.25 2.25 0 012.25 2.25v.54a2.25 2.25 0 01-.61 1.57L12 13.5 3.36 5.31z"
+              />
+            </svg>
+          </div>
+          <div class="text-right">
+            <div class="text-xs uppercase tracking-wide text-gray-500 font-semibold">Solde restant</div>
+            <div
+              class="text-3xl font-bold mt-1"
+              [ngClass]="{
+                'text-red-600': stats!.soldeRestant < 100,
+                'text-yellow-500': stats!.soldeRestant >= 100 && stats!.soldeRestant < 500,
+                'text-indigo-600': stats!.soldeRestant >= 500
+              }"
+            >
+              {{ stats?.soldeRestant | number: '1.0-0' }}
+            </div>
+            <div class="text-xs text-gray-400 mt-1">Nombre de messages que vous pouvez encore envoyer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section graphiques avec titre -->
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 text-center mb-8">Analyse des données</h2>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-12">
+        <!-- Graphique en secteurs amélioré -->
+        <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl p-8 border border-gray-100 transition-all duration-300">
+          <div class="text-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Répartition du volume</h3>
+            <div class="w-12 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto rounded-full"></div>
+          </div>
+
+          <div *ngIf="pieChartData.series" class="mb-6">
+            <apx-chart
+              [series]="pieChartData.series"
+              [chart]="pieChartData.chart"
+              [labels]="pieChartData.labels"
+              [colors]="pieChartData.colors"
+              [legend]="pieChartData.legend"
+            >
+            </apx-chart>
+          </div>
+
+          <div class="text-center pt-4 border-t border-gray-100">
+            <div class="text-sm text-gray-600 mb-1">Volume total</div>
+            <div class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              {{ volumeTotal }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphique en barres amélioré -->
+        <div class="xl:col-span-2 bg-white rounded-2xl shadow-lg hover:shadow-xl p-8 border border-gray-100 transition-all duration-300">
+          <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Évolution temporelle</h3>
+            <div class="w-12 h-1 bg-gradient-to-r from-green-500 to-blue-500 rounded-full"></div>
+          </div>
+
+          <div *ngIf="barChartData.series">
+            <apx-chart
+              [series]="barChartData.series"
+              [chart]="barChartData.chart"
+              [colors]="barChartData.colors"
+              [xaxis]="barChartData.xaxis"
+              [plotOptions]="barChartData.plotOptions"
+              [title]="barChartData.title"
+            >
+            </apx-chart>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards stats SMS/WhatsApp redesignées -->
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 text-center mb-8">Statistiques détaillées</h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div
+          *ngFor="let t of stats?.typeStats"
+          class="bg-white rounded-2xl shadow-lg hover:shadow-2xl p-8 border border-gray-100 transition-all duration-300 hover:-translate-y-1 group"
+        >
+          <!-- Header de la card -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center space-x-3">
+              <div
+                [ngClass]="{
+                  'bg-blue-100': t.type === 'SMS',
+                  'bg-green-100': t.type === 'WHATSAPP'
+                }"
+                class="p-3 rounded-full transition-transform group-hover:scale-110"
+              >
+                <i
+                  [ngClass]="{
+                    'pi pi-envelope text-blue-600': t.type === 'SMS',
+                    'pi pi-whatsapp text-green-600': t.type === 'WHATSAPP'
+                  }"
+                  class="text-2xl"
+                ></i>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-gray-800">{{ t.type }}</h3>
+                <p class="text-sm text-gray-500">Communications</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-3xl font-bold text-gray-900">{{ t.total }}</div>
+              <div class="text-xs text-gray-500">Total</div>
+            </div>
+          </div>
+
+          <!-- Métriques avec barres de progression -->
+          <div class="space-y-4 mb-6">
+            <!-- Succès -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                <span class="text-sm font-medium text-gray-700">Succès</span>
+              </div>
+              <div class="flex items-center space-x-3">
+                <div class="w-24 bg-gray-200 rounded-full h-2">
+                  <div
+                    class="bg-green-500 h-2 rounded-full transition-all duration-500"
+                    [style.width.%]="(t.success / t.total) * 100"
+                  ></div>
+                </div>
+                <span class="font-bold text-green-700 text-sm w-12 text-right">{{ t.success }}</span>
+              </div>
+            </div>
+
+            <!-- Échecs -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                <span class="text-sm font-medium text-gray-700">Échecs</span>
+              </div>
+              <div class="flex items-center space-x-3">
+                <div class="w-24 bg-gray-200 rounded-full h-2">
+                  <div class="bg-red-500 h-2 rounded-full transition-all duration-500" [style.width.%]="(t.failed / t.total) * 100"></div>
+                </div>
+                <span class="font-bold text-red-700 text-sm w-12 text-right">{{ t.failed }}</span>
+              </div>
+            </div>
+
+            <!-- En attente -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                <span class="text-sm font-medium text-gray-700">En attente</span>
+              </div>
+              <div class="flex items-center space-x-3">
+                <div class="w-24 bg-gray-200 rounded-full h-2">
+                  <div
+                    class="bg-yellow-500 h-2 rounded-full transition-all duration-500"
+                    [style.width.%]="(t.pending / t.total) * 100"
+                  ></div>
+                </div>
+                <span class="font-bold text-yellow-700 text-sm w-12 text-right">{{ t.pending }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prix unitaire avec badge -->
+          <div class="pt-4 border-t border-gray-100">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">Prix unitaire</span>
+              <div class="bg-indigo-50 px-3 py-1 rounded-full">
+                <span class="text-base font-bold text-indigo-700"> {{ t.unitPrice | number: '1.3-3' }} MRU </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer avec informations supplémentaires -->
+    <div class="text-center mt-12 pb-8">
+      <div class="bg-white rounded-2xl shadow-lg p-6 max-w-2xl mx-auto">
+        <p class="text-gray-600 text-sm">
+          <i class="pi pi-info-circle mr-2"></i>
+          Données mises à jour en temps réel • Dernière synchronisation : {{ now | date: 'short' }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,104 @@
+<div
+  *ngIf="loadingSpinner"
+  class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 backdrop-filter backdrop-blur-sm"
+>
+  <div class="bg-white p-8 rounded-xl shadow-2xl flex flex-col items-center">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-600"></div>
+    <p class="mt-4 text-gray-700 font-medium">Traitement en cours...</p>
+  </div>
+</div>
+<div class="p-6">
+  <h3 class="text-lg font-semibold text-gray-800 mb-4">Détails de l'import</h3>
+
+  <!-- Import Details -->
+  <div *ngIf="isLoading" class="text-center text-gray-600">Chargement...</div>
+  <div *ngIf="!isLoading && importHistory" class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <div class="grid grid-cols-2 gap-4">
+      <div><strong>ID:</strong> {{ importHistory.id }}</div>
+      <div><strong>Bulk ID:</strong> {{ importHistory.bulkId }}</div>
+      <div><strong>Date d'import:</strong> {{ importHistory.importDate | date: 'dd/MM/yyyy HH:mm' }}</div>
+      <div><strong>Total lignes:</strong> {{ importHistory.totalLines }}</div>
+      <div><strong>Insérés:</strong> {{ importHistory.insertedCount }}</div>
+      <div><strong>Rejetés:</strong> {{ importHistory.rejectedCount }}</div>
+      <div><strong>Doublons:</strong> {{ importHistory.duplicateCount }}</div>
+      <div>
+        <strong>Statut:</strong>
+        <span
+          [ngClass]="{
+            'text-green-600': importHistory.status === 'COMPLETED',
+            'text-yellow-600': importHistory.status === 'PENDING',
+            'text-red-600': importHistory.status === 'FAILED'
+          }"
+        >
+          {{ importHistory.status }}
+        </span>
+      </div>
+    </div>
+    <button (click)="exportContacts()" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+      Exporter les contacts
+    </button>
+  </div>
+  <div *ngIf="!isLoading && !importHistory" class="text-center text-gray-600">Aucun détail d'import trouvé.</div>
+
+  <!-- Contacts Table -->
+  <h4 class="text-md font-semibold text-gray-800 mb-4">Contacts de l'import</h4>
+  <div *ngIf="isLoading" class="text-center text-gray-600">Chargement...</div>
+  <div *ngIf="!isLoading && contacts.length === 0" class="text-center text-gray-600">Aucun contact trouvé pour cet import.</div>
+  <div class="overflow-x-auto" *ngIf="!isLoading && contacts.length > 0">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prénom</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Téléphone</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"></th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <tr *ngFor="let contact of contacts">
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ contact.id }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ contact.connom || '-' }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ contact.conprenom || '-' }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ contact.contelephone || '-' }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <button
+              (click)="view(contact)"
+              class="p-1.5 rounded-full text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-all"
+              title="Voir"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                />
+              </svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="flex justify-between items-center mt-4" *ngIf="!isLoading && contacts.length > 0">
+    <div class="text-sm text-gray-600">Page {{ currentPage + 1 }} sur {{ totalPages }}</div>
+    <div class="flex gap-2">
+      <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 0" class="px-3 py-1 border rounded-lg disabled:opacity-50">
+        Précédent
+      </button>
+      <button
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages - 1"
+        class="px-3 py-1 border rounded-lg disabled:opacity-50"
+      >
+        Suivant
+      </button>
+    </div>
+  </div>
+</div>
+
+<app-toast #toast></app-toast>

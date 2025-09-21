@@ -1,0 +1,69 @@
+<div class="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-8">
+  <div class="bg-white p-6 rounded shadow-md w-full max-w-md">
+    <h2 class="text-2xl font-bold mb-4 text-center">Suppression Administrative</h2>
+
+    <div *ngIf="!accessGranted">
+      <label class="block mb-2">Code Secret</label>
+      <input type="password" [(ngModel)]="codeSecret" class="w-full p-2 border rounded mb-4" placeholder="Entrer le code secret" />
+      <button (click)="verifySecretCode()" class="bg-blue-500 text-white w-full py-2 rounded hover:bg-blue-600">Valider</button>
+    </div>
+
+    <div *ngIf="accessGranted" class="flex flex-col gap-4 mt-6">
+      <button (click)="deleteAllContacts()" class="bg-red-500 text-white w-full py-2 rounded hover:bg-red-600">
+        Supprimer Tous les Contacts
+      </button>
+      <button (click)="deleteAllSms()" class="bg-red-500 text-white w-full py-2 rounded hover:bg-red-600">Supprimer Tous les SMS</button>
+      <button (click)="deleteAllTempales()" class="bg-red-500 text-white w-full py-2 rounded hover:bg-red-600">
+        Supprimer Tous les Templates
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="accessGranted" class="max-w-xl mx-auto mt-10 p-6 bg-white shadow-xl rounded-2xl border border-gray-100">
+  <h2 class="text-xl font-semibold text-gray-800 mb-4">🔄 Synchronisation SendSms</h2>
+
+  <div class="mb-4">
+    <label for="sendSmsId" class="block text-sm font-medium text-gray-700 mb-1">ID SendSms</label>
+    <input
+      id="sendSmsId"
+      type="number"
+      [(ngModel)]="sendSmsId"
+      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+      placeholder="Entrez l'ID de send_sms"
+    />
+  </div>
+
+  <div class="flex space-x-4">
+    <button
+      [disabled]="isLoading"
+      (click)="syncDeliveryStatus()"
+      class="flex-1 py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+    >
+      🔁 Sync DeliveryStatus
+    </button>
+
+    <button
+      [disabled]="isLoading"
+      (click)="updateSendSmsStatus()"
+      class="flex-1 py-2 px-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+    >
+      🧮 Update Totaux
+    </button>
+    <button
+      [disabled]="isLoading"
+      (click)="confirmAndDeleteSendSms()"
+      class="flex-1 py-2 px-4 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+    >
+      🗑️ Supprimer SendSms
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="mt-4 flex justify-center">
+    <div class="animate-spin h-6 w-6 border-4 border-blue-400 border-t-transparent rounded-full"></div>
+  </div>
+
+  <div *ngIf="message" class="mt-4 text-center text-sm" [ngClass]="{ 'text-green-600': success, 'text-red-600': !success }">
+    {{ message }}
+  </div>
+</div>

@@ -1,0 +1,96 @@
+<div class="p-6">
+  <div class="flex justify-between items-center mb-4">
+    <input
+      type="text"
+      [(ngModel)]="searchQuery"
+      (ngModelChange)="onSearchChange($event)"
+      placeholder="Rechercher "
+      class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+    />
+    <div class="text-sm text-gray-600">{{ totalElements }} imports au total</div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date d'import</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total lignes</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Insérés</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rejetés</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doublons</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progression</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <tr *ngFor="let import of importHistory">
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            {{ import.importDate | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ import.totalLines }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ import.insertedCount }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ import.rejectedCount }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ import.duplicateCount }}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <span
+              [ngClass]="{
+                'text-green-600': import.status === 'COMPLETED',
+                'text-yellow-600': import.status === 'PENDING',
+                'text-red-600': import.status === 'FAILED'
+              }"
+            >
+              {{ import.status }}
+            </span>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <div *ngIf="import.status === 'PENDING' && progressStatus[import.bulkId]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-gray-700">Progression</span>
+                <span class="text-xs text-gray-600">
+                  {{ progressStatus[import.bulkId].percentage.toFixed(1) }}% ({{ progressStatus[import.bulkId].inserted }} /
+                  {{ progressStatus[import.bulkId].total }})
+                </span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-green-600 h-2.5 rounded-full" [style.width]="progressStatus[import.bulkId].percentage + '%'"></div>
+              </div>
+              <div class="mt-2 text-xs text-gray-600">
+                Débit: {{ progressStatus[import.bulkId].insertionRate.toFixed(2) }} contacts/seconde
+              </div>
+              <div class="mt-2 text-xs text-gray-600">
+                Temps restant: {{ formatTime(progressStatus[import.bulkId].estimatedTimeRemaining) }}
+              </div>
+            </div>
+            <div *ngIf="import.status !== 'PENDING' || !progressStatus[import.bulkId]">
+              -
+              <button (click)="goToDetail(import.bulkId)" class="text-xs text-green-700 font-medium hover:underline flex items-center">
+                Voir le détail
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- Contrôles de pagination -->
+  <div class="flex justify-between items-center mt-4">
+    <div class="text-sm text-gray-600">Page {{ currentPage + 1 }} sur {{ totalPages }}</div>
+    <div class="flex gap-2">
+      <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 0" class="px-3 py-1 border rounded-lg disabled:opacity-50">
+        Précédent
+      </button>
+      <button
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages - 1"
+        class="px-3 py-1 border rounded-lg disabled:opacity-50"
+      >
+        Suivant
+      </button>
+    </div>
+  </div>
+</div>
+
+<app-toast #toast></app-toast>

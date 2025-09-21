@@ -1,0 +1,77 @@
+<div *ngIf="application()" class="flex justify-center">
+  <div class="w-full max-w-3xl bg-white rounded-xl shadow-md p-8 space-y-6">
+    <!-- Titre -->
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">
+        <span jhiTranslate="migrationApp.application.detail.title">Application</span>
+      </h2>
+      <div class="flex space-x-2">
+        <button
+          type="submit"
+          (click)="previousState()"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 bg-white hover:bg-gray-50 transition"
+        >
+          ⬅️ <span class="ml-2" jhiTranslate="entity.action.back">Retour</span>
+        </button>
+        <button
+          type="button"
+          [routerLink]="['/application', application()!.id, 'edit']"
+          class="inline-flex items-center px-4 py-2 border border-blue-600 rounded-md text-sm text-blue-600 bg-white hover:bg-blue-600 hover:text-white transition"
+        >
+          ✏️ <span class="ml-2" jhiTranslate="entity.action.edit">Éditer</span>
+        </button>
+      </div>
+    </div>
+
+    <hr class="border-gray-200" />
+
+    <!-- Alerts -->
+    <jhi-alert-error></jhi-alert-error>
+    <jhi-alert></jhi-alert>
+
+    <!-- Détail de l'application -->
+    <dl class="space-y-4 text-sm text-gray-700">
+      <div class="grid grid-cols-3">
+        <dt class="font-medium">ID</dt>
+        <dd class="col-span-2">{{ application()!.id }}</dd>
+      </div>
+
+      <div class="grid grid-cols-3">
+        <dt class="font-medium" jhiTranslate="migrationApp.application.name">Nom</dt>
+        <dd class="col-span-2">{{ application()!.name }}</dd>
+      </div>
+
+      <div class="grid grid-cols-3">
+        <dt class="font-medium" jhiTranslate="migrationApp.application.description">Description</dt>
+        <dd class="col-span-2">{{ application()!.description }}</dd>
+      </div>
+
+      <div class="grid grid-cols-3" *ngIf="application()!.api">
+        <dt class="font-medium" jhiTranslate="migrationApp.application.api">API</dt>
+        <dd class="col-span-2">
+          <a [routerLink]="['/api', application()!.api?.id, 'view']" class="text-blue-600 hover:underline">
+            {{ application()!.api?.id }}
+          </a>
+        </dd>
+      </div>
+
+      <div class="grid grid-cols-3" *ngIf="application()!.planabonnement">
+        <dt class="font-medium" jhiTranslate="migrationApp.application.planabonnement">Plan abonnement</dt>
+        <dd class="col-span-2">
+          <a [routerLink]="['/planabonnement', application()!.planabonnement?.id, 'view']" class="text-blue-600 hover:underline">
+            {{ application()!.planabonnement?.id }}
+          </a>
+        </dd>
+      </div>
+
+      <div class="grid grid-cols-3" *ngIf="application()!.utilisateur">
+        <dt class="font-medium" jhiTranslate="migrationApp.application.utilisateur">Utilisateur</dt>
+        <dd class="col-span-2">
+          <a [routerLink]="['/extended-user', application()!.utilisateur?.id, 'view']" class="text-blue-600 hover:underline">
+            {{ application()!.utilisateur?.id }}
+          </a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>

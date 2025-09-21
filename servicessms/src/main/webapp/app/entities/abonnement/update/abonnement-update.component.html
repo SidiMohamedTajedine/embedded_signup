@@ -1,0 +1,137 @@
+<div class="flex justify-center py-10 bg-gray-50 min-h-screen">
+  <div class="w-full max-w-2xl bg-white p-8 rounded-xl shadow-md">
+    <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Créer ou éditer un Abonnement</h2>
+
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm" class="space-y-6">
+      <jhi-alert-error></jhi-alert-error>
+
+      <!-- ID (en mode édition seulement) -->
+      @if (editForm.controls.id.value !== null) {
+        <div>
+          <label for="field_id" class="block text-sm font-medium text-gray-700 mb-1">ID</label>
+          <input
+            type="number"
+            id="field_id"
+            formControlName="id"
+            data-cy="id"
+            readonly
+            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-gray-100 text-gray-700"
+          />
+        </div>
+      }
+
+      <!-- Abo Statut -->
+      <div>
+        <label for="field_aboStatut" class="block text-sm font-medium text-gray-700 mb-1">Abo Statut</label>
+        <input
+          type="text"
+          id="field_aboStatut"
+          formControlName="aboStatut"
+          data-cy="aboStatut"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 transition duration-200"
+        />
+      </div>
+      <div>
+        <label for="field_aboStatut" class="block text-sm font-medium text-gray-700 mb-1">smsPrice</label>
+        <input
+          type="text"
+          id="smsPrice"
+          formControlName="smsPrice"
+          data-cy="abosmsPrice"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 transition duration-200"
+        />
+      </div>
+      <div>
+        <label for="field_aboStatut" class="block text-sm font-medium text-gray-700 mb-1">whatsappPrice</label>
+        <input
+          type="text"
+          id="whatsappPrice"
+          formControlName="whatsappPrice"
+          data-cy="whatsappPrice"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 transition duration-200"
+        />
+      </div>
+      <!-- Abo Compteur -->
+      <div>
+        <label for="field_aboCompteur" class="block text-sm font-medium text-gray-700 mb-1">Abo Compteur</label>
+        <input
+          type="number"
+          id="field_aboCompteur"
+          formControlName="aboCompteur"
+          data-cy="aboCompteur"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 transition duration-200"
+        />
+      </div>
+
+      <!-- Application -->
+      <div>
+        <label for="field_application" class="block text-sm font-medium text-gray-700 mb-1">Application</label>
+        <select
+          id="field_application"
+          formControlName="application"
+          data-cy="application"
+          [compareWith]="compareApplication"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 transition duration-200"
+        >
+          <option [ngValue]="null"></option>
+          @for (applicationOption of applicationsSharedCollection; track $index) {
+            <option [ngValue]="applicationOption">{{ applicationOption.id }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Abo User -->
+      <div>
+        <label for="field_AboUser" class="block text-sm font-medium text-gray-700 mb-1">Abo User</label>
+        <select
+          id="field_AboUser"
+          formControlName="aboUser"
+          data-cy="aboUser"
+          [compareWith]="compareExtendedUser"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 transition duration-200"
+        >
+          <option [ngValue]="null"></option>
+          @for (extendedUserOption of extendedUsersSharedCollection; track $index) {
+            <option [ngValue]="extendedUserOption">{{ extendedUserOption.id }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Abo Plan -->
+      <div>
+        <label for="field_AboPlan" class="block text-sm font-medium text-gray-700 mb-1">Abo Plan</label>
+        <select
+          id="field_AboPlan"
+          formControlName="aboPlan"
+          data-cy="aboPlan"
+          [compareWith]="comparePlanabonnement"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 transition duration-200"
+        >
+          <option [ngValue]="null"></option>
+          @for (planabonnementOption of planabonnementsSharedCollection; track $index) {
+            <option [ngValue]="planabonnementOption">{{ planabonnementOption.id }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-between space-x-4 mt-8">
+        <button
+          type="button"
+          (click)="previousState()"
+          class="w-1/2 py-2 px-4 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition"
+        >
+          Annuler
+        </button>
+
+        <button
+          type="submit"
+          [disabled]="editForm.invalid || isSaving"
+          class="w-1/2 py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+        >
+          Sauvegarder
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
